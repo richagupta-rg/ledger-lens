@@ -1,0 +1,42 @@
+ARAVALI TECH LTD
+QUARTERLY FINANCIAL REPORT
+Quarter: Q3 2024 (July - September 2024)
+Filed: October 15, 2024
+
+=== SECTION 1: FINANCIAL HIGHLIGHTS ===
+
+FINANCIAL SUMMARY TABLE (in INR Crores)
+Metric                          | Q3 2024
+---------------------------------|--------
+Total Revenue                    | 491.3
+Cost of Revenue                  | 298.4
+Gross Profit                     | 192.9
+Operating Expenses               | 148.7
+  - Research & Development       | 46.3
+  - Sales & Marketing             | 36.9
+  - General & Administrative      | 65.5
+Operating Income                 | 44.2
+Operating Margin                 | 9.0%
+Net Income                       | 31.8
+Net Margin                       | 6.5%
+Cash and Equivalents             | 298.2
+Total Debt                       | 110.0
+
+=== SECTION 2: MANAGEMENT DISCUSSION AND ANALYSIS ===
+
+Q3 2024 revenue grew modestly to INR 491.3 Crores, up 2.7% quarter-over-quarter, continuing 
+our steady growth trajectory. Cloud Infrastructure Services performance remained consistent 
+with prior quarters.
+
+Research and Development spending remained within our historical target range, supporting 
+ongoing platform improvements.
+
+Sales and Marketing expenses were consistent with our regional expansion strategy.
+
+Overall, the business continued to perform in line with management expectations for the 
+quarter, and we remain confident in our long-term growth strategy.
+
+=== SECTION 3: RISK FACTORS ===
+
+Risk factors remain consistent with prior quarters: currency fluctuation exposure, 
+competitive market pressure, and talent retention challenges.

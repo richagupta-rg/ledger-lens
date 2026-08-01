@@ -1,0 +1,53 @@
+ARAVALI TECH LTD
+QUARTERLY FINANCIAL REPORT
+Quarter: Q1 2024 (January - March 2024)
+Filed: April 15, 2024
+
+=== SECTION 1: FINANCIAL HIGHLIGHTS ===
+
+FINANCIAL SUMMARY TABLE (in INR Crores)
+Metric                          | Q1 2024
+---------------------------------|--------
+Total Revenue                    | 450.2
+Cost of Revenue                  | 270.1
+Gross Profit                     | 180.1
+Operating Expenses               | 95.4
+  - Research & Development       | 42.0
+  - Sales & Marketing             | 33.5
+  - General & Administrative      | 19.9
+Operating Income                 | 84.7
+Operating Margin                 | 18.8%
+Net Income                       | 62.3
+Net Margin                       | 13.8%
+Cash and Equivalents             | 320.5
+Total Debt                       | 85.0
+
+=== SECTION 2: MANAGEMENT DISCUSSION AND ANALYSIS ===
+
+During Q1 2024, Aravali Tech Ltd delivered steady performance across all business segments. 
+Total revenue grew 12% year-over-year, driven primarily by strong demand in our enterprise 
+cloud services division. Our largest revenue segment, Cloud Infrastructure Services, 
+contributed approximately 58% of total revenue.
+
+Research and Development spending remained consistent with our historical investment pattern 
+of approximately 9-10% of revenue, reflecting our continued commitment to product innovation, 
+particularly in AI-driven analytics tools and platform scalability improvements.
+
+Sales and Marketing expenses were in line with expectations, supporting our expansion into 
+new geographic markets, particularly Southeast Asia and the Middle East region.
+
+Operating margin of 18.8% reflects healthy operational efficiency, consistent with our 
+historical range of 17-20% over the past eight quarters. Management remains confident in 
+maintaining this margin profile through the remainder of fiscal year 2024.
+
+Cash position remains strong at INR 320.5 Crores, providing sufficient runway for planned 
+capital expenditures and potential strategic acquisitions under evaluation.
+
+No significant one-time charges or unusual items were recorded during this quarter.
+
+=== SECTION 3: RISK FACTORS ===
+
+Management notes standard industry risks including currency fluctuation exposure from 
+international operations, competitive pressure in the cloud services market, and 
+talent retention challenges in a competitive hiring environment. No new material risks 
+were identified during this quarter.

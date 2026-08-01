@@ -1,0 +1,151 @@
+# Ledger Lens — Design Decisions Log
+
+## Setup
+- **Virtual environment use kiya**: Project ke dependencies ko system-wide Python 
+  se isolate karne ke liye — dusre projects ke packages se conflict na ho.
+- **Packages chosen**:
+  - `rank_bm25` — keyword/exact-match retrieval (BM25 algorithm)
+  - `sentence-transformers` — text ko embeddings mein convert karne ke liye (semantic search)
+  - `scikit-learn` — cosine similarity calculation ke liye
+  - `numpy` — vector math ke liye
+
+## Why this project exists (origin story)
+Financial documents (earnings reports) bahut lambe hote hain aur important signals 
+(anomalies, trends) unstructured text aur tables ke beech buried hote hain. Manual 
+cross-referencing time-consuming aur error-prone hai. 
+
+Generic "chat with PDF" isliye reject kiya kyunki:
+1. Tables aur narrative text ko same tareeke se treat karna numbers ko corrupt karta hai
+2. LLM agar khud calculation kare to hallucination risk high hai financial numbers mein
+3. Complex comparative queries (jaise "3 quarters ka trend + anomaly") single-shot RAG 
+   se solve nahi hoti — multi-step reasoning chahiye
+
+Design philosophy: System "final decision-maker" nahi, "evidence surfacer" hai — 
+anomalies flag karta hai with citation, final judgement human analyst ka hota hai.
+
+
+
+## Step 1: Synthetic Data Creation
+
+**What**: 3 quarterly financial reports (Q1, Q2, Q3 2024) for a fictional company 
+"Aravali Tech Ltd" — realistic 10-Q structure (Financial Table + MD&A narrative + Risk Factors).
+
+**Why synthetic data instead of real SEC filings**:
+- Real filings' PDF parsing adds unrelated complexity (layout extraction, OCR issues)
+- With synthetic data, anomalies can be planted deliberately → gives a measurable, 
+  known ground truth for testing anomaly detection later
+- With real data, I wouldn't know what the "correct" flagged anomaly should be
+
+**Deliberately planted anomalies (Q3 2024)** — this is my eval ground truth:
+1. **G&A Expense Spike**: Jumped from ~20 Cr (Q1, Q2) to 65.5 Cr (Q3) — a 3x increase 
+   with zero explanation in the narrative text. Classic "unexplained expense spike" 
+   red flag pattern.
+2. **Narrative-Numeric Mismatch**: Operating margin dropped from 19.1% (Q2) to 9.0% (Q3) — 
+   more than halved — but the MD&A text still says "performed in line with expectations" 
+   and "consistent with prior quarters." This mismatch between tone and numbers is a 
+   real red-flag pattern analysts watch for.
+
+**Interview talking point**: "I used eval-driven development — I planted known anomalies 
+first so I could objectively measure whether my anomaly detection actually works, rather 
+than relying on subjective judgment of output quality."
+
+
+## Step 2: Structure-Aware Chunking
+
+**What**: Documents ko dumb fixed-size chunks (jaise "har 500 characters") ki jagah 
+structure ke hisaab se chunk kiya — tables ek unit, narrative paragraph-level.
+
+**Why**: Fixed-size chunking financial tables ko beech mein kaat deti — jaise 
+"Operating Margin" header ek chunk mein reh jaata aur "18.8%" value agle chunk mein 
+chali jaati, jisse retrieval ke time context incomplete milta.
+
+**Design tradeoff I made**: Table-vs-narrative detection ke liye simple heuristic 
+(keyword match "HIGHLIGHTS") use kiya kyunki dataset controlled tha. Production system 
+mein main regex pattern (pipe-separated `|` values detect karna) ya ek chhota classifier 
+use karta, agar document formats inconsistent hote.
+
+**Result**: 22 total chunks — 3 table chunks (1 per quarter, poore intact) + 19 
+narrative chunks (paragraph-level, sentence kabhi beech mein nahi kata).
+
+**Interview line**: "Maine structure-aware chunking implement ki kyunki financial 
+tables mein rows independently meaningless hote hain — 'Operating Margin: 18.8%' 
+sirf tab meaningful hai jab poori table context ke saath ho."
+
+## Step 3: Hybrid Retrieval (BM25 + Dense + RRF Fusion)
+
+**What**: Do retrieval methods banaye — BM25 (sparse/keyword) aur Dense embeddings 
+(semantic), phir Reciprocal Rank Fusion (RRF) se combine kiya.
+
+**Why hybrid over single method**: BM25 exact terms (jaise "Operating Margin", 
+specific quarter names) achhe se pakadta hai but paraphrased queries miss kar sakta hai. 
+Dense semantic meaning pakadta hai but exact numeric/ID matches mein kamzor hota hai. 
+Real financial queries dono type ki hoti hain.
+
+**Why RRF over weighted score averaging**: BM25 scores aur cosine-similarity scores 
+completely different scales pe hote hain (BM25 unbounded, cosine -1 to 1) — directly 
+weighted-average nahi kar sakte bina normalize kiye. RRF rank-position use karta hai, 
+jo scale-independent hai — isliye zyada robust aur simple approach hai.
+
+**Model choice**: all-MiniLM-L6-v2 embedding model — chhota (80MB), fast, achha 
+speed/quality balance. Production mein bada model (all-mpnet-base-v2) consider karta 
+agar latency budget flexible hota.
+
+**Interview line**: "Maine RRF choose kiya weighted averaging ke bajaye kyunki BM25 
+aur cosine similarity scores ka scale alag hota hai — RRF sirf rank position use karta 
+hai, jo dono retrievers ke beech fair comparison deta hai bina normalization ki 
+complexity ke."
+
+
+Pehle samjho kya banayenge: Hybrid retrieval se humein top-15 candidates milte hain (fast but approximate). Ab ek cross-encoder model use karenge jo query aur har candidate ko saath mein dekhkar precise relevance score deta hai — phir top-5 final nikalenge.
+
+Farak yaad karo bi-encoder (jo abhi use kiya) vs cross-encoder mein: Bi-encoder query aur document ko alag-alag embed karta hai (fast, precompute ho sakta hai). Cross-encoder dono ko ek saath model mein daalta hai (slow, but interaction capture karta hai — zyada accurate). Isiliye funnel: pehle bi-encoder se fast filter, phir cross-encoder se precise rerank sirf chhote set pe.
+
+
+## Step 4: Cross-Encoder Reranking
+
+**What**: Hybrid retrieval se top-10 candidates liye, cross-encoder model 
+(ms-marco-MiniLM-L-6-v2) se dobara score kiya, top-5 final nikale.
+
+**Why two-stage instead of cross-encoder directly on all chunks**: Cross-encoder 
+har query-document pair ko FRESH compute karta hai (precompute/cache nahi kar sakte, 
+kyunki query aur document ek saath process hote hain). Chhote dataset (22 chunks) mein 
+yeh technically possible hota, but maine jaan-boojhkar two-stage funnel design follow 
+kiya kyunki real-world mein (lakhon documents) cross-encoder ko sab par chalana 
+impossible slow hoga -- yeh production-realistic pattern practice karne ke liye kiya.
+
+**Bi-encoder vs Cross-encoder tradeoff**:
+- Bi-encoder (retriever.py mein): query, document ALAG embed hote hain -- fast, 
+  scalable, but interaction miss karta hai
+- Cross-encoder (yahan): query+document EK SAATH process hote hain -- slow, 
+  but bahut precise kyunki model dono ko simultaneously dekh sakta hai
+
+**Interview line**: "Maine funnel design use kiya -- pehle fast bi-encoder se wide 
+net daala (top-10), phir slow but precise cross-encoder se narrow kiya (top-5). Yeh 
+speed aur accuracy dono ka balance deta hai, jo lakhon-documents scale pe zaroori hota hai."
+
+## Step 5: Numeric Extraction + Statistical Anomaly Detection
+
+**What**: LLM se independent numeric tools banaye -- regex-based table extraction, 
+delta calculation, aur z-score based statistical anomaly detection.
+
+**Why LLM ko numbers calculate nahi karne diye**: LLMs tokenization ki wajah se 
+consistently accurate nahi hote arithmetic mein. Finance domain mein ek galat number 
+ka business-impact real hai, isliye maine explicit design choice ki -- LLM sirf 
+explanation/narrative generate karega, saare calculations Python se honge.
+
+**Two-layer anomaly detection design**:
+1. Statistical layer (z-score) -- objective, "WHAT is unusual" 
+2. LLM explanation layer (next step mein) -- statistical flag milne ke baad, 
+   "WHY might this have happened" explain karta hai
+
+Yeh separation isliye zaroori hai: agar LLM ko directly "anomaly dhoondo" bolte 
+bina statistical grounding ke, judgment subjective/inconsistent hota. Statistics 
+pehle objectively "kya unusual hai" establish karta hai.
+
+**Result on test data**: System ne dono planted anomalies correctly identify kiye:
+- Operating margin: -52.88% QoQ change (Q2->Q3)
+- G&A expense: z-score = 227 (extreme statistical outlier)
+
+**Interview line**: "Maine numeric calculation ko explicitly LLM se separate rakha 
+-- ek dedicated Python tool banaya jo LLM 'call' karta hai jab number chahiye hote 
+hain, taaki hallucination risk zero ho us critical path pe."

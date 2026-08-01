@@ -1,0 +1,51 @@
+ARAVALI TECH LTD
+QUARTERLY FINANCIAL REPORT
+Quarter: Q2 2024 (April - June 2024)
+Filed: July 15, 2024
+
+=== SECTION 1: FINANCIAL HIGHLIGHTS ===
+
+FINANCIAL SUMMARY TABLE (in INR Crores)
+Metric                          | Q2 2024
+---------------------------------|--------
+Total Revenue                    | 478.6
+Cost of Revenue                  | 285.9
+Gross Profit                     | 192.7
+Operating Expenses               | 101.2
+  - Research & Development       | 45.1
+  - Sales & Marketing             | 35.8
+  - General & Administrative      | 20.3
+Operating Income                 | 91.5
+Operating Margin                 | 19.1%
+Net Income                       | 68.1
+Net Margin                       | 14.2%
+Cash and Equivalents             | 340.8
+Total Debt                       | 82.0
+
+=== SECTION 2: MANAGEMENT DISCUSSION AND ANALYSIS ===
+
+Q2 2024 continued the positive momentum from the prior quarter, with total revenue growing 
+6.3% quarter-over-quarter and 14% year-over-year. Cloud Infrastructure Services remained our 
+strongest segment, now contributing approximately 59% of total revenue.
+
+Research and Development spending increased modestly in absolute terms to support two new 
+product initiatives launched during the quarter, while remaining within our target range of 
+9-10% of revenue as a percentage.
+
+Sales and Marketing spend supported continued geographic expansion, with particular focus on 
+new enterprise client acquisition in the Middle East region, which showed strong early traction.
+
+Operating margin improved slightly to 19.1%, remaining within our historical 17-20% range. 
+Management continues to expect margins to stabilize in this range through fiscal year 2024.
+
+Cash position grew to INR 340.8 Crores, reflecting strong operating cash flow generation. 
+Total debt was modestly reduced through scheduled repayments.
+
+No significant one-time charges or unusual items were recorded during this quarter.
+
+=== SECTION 3: RISK FACTORS ===
+
+Risk factors remain consistent with the prior quarter: currency fluctuation exposure, 
+competitive market pressure, and talent retention. Management additionally notes increased 
+monitoring of macroeconomic conditions given global interest rate uncertainty, though no 
+direct material impact has been observed on the business to date.
