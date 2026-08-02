@@ -149,3 +149,30 @@ pehle objectively "kya unusual hai" establish karta hai.
 **Interview line**: "Maine numeric calculation ko explicitly LLM se separate rakha 
 -- ek dedicated Python tool banaya jo LLM 'call' karta hai jab number chahiye hote 
 hain, taaki hallucination risk zero ho us critical path pe."
+
+
+## Step 6: LLM Generation Agent (Groq + Llama 3.1)
+
+**What**: LLM (Llama 3.1 8B via Groq's free API) ko integrate kiya statistical 
+findings + retrieved context ko human-readable, cited explanation mein convert karne ke liye.
+
+**Why Groq**: Free tier, fast inference, no cost barrier for a student project. 
+Model choice (8B, "instant" variant): task complex reasoning nahi maangta (explanation 
+given already-retrieved context) -- chhota/fast model sufficient hai, latency/cost 
+tradeoff conscious decision tha.
+
+**Critical design constraint enforced via system prompt**:
+1. LLM never invents/calculates numbers -- numbers always pre-computed by numeric_tools.py
+2. Every claim must cite source chunk_id
+3. If context doesn't explain the "why," LLM must say so explicitly rather than speculate
+4. Output always frames itself as evidence for analyst review, not a final verdict
+
+**Why this matters**: This is the practical implementation of my "evidence-surfacer, 
+not decision-maker" design philosophy -- enforced directly in the prompt, not just 
+as a marketing claim.
+
+**Temperature**: 0.15 (low) -- factual/analytical output needs consistency, not creativity.
+
+**Interview line**: "I explicitly instructed the model to acknowledge gaps rather than 
+fill them with plausible-sounding speculation -- in finance, a confident wrong answer 
+is worse than an honest 'I don't have enough information.'"
