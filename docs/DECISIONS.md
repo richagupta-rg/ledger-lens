@@ -176,3 +176,55 @@ as a marketing claim.
 **Interview line**: "I explicitly instructed the model to acknowledge gaps rather than 
 fill them with plausible-sounding speculation -- in finance, a confident wrong answer 
 is worse than an honest 'I don't have enough information.'"
+
+## Step 7: Planner Agent (Query Decomposition)
+
+**What**: LLM-based planner jo complex user query ko structured JSON plan mein 
+todta hai -- fixed action vocabulary use karke (retrieve_context, compute_delta, 
+detect_anomaly).
+
+**Why fixed action vocabulary instead of free-form planning**: Agar LLM ko khुली 
+choodh dete plan banane ke liye, woh aise action-names "invent" kar sakta tha jo 
+orchestrator ke paas implement hi nahi hote -- yeh hallucinated tool call ka classic 
+failure mode hai. Fixed vocabulary guarantee karta hai ki jo bhi plan LLM banaye, 
+woh executable hoga.
+
+**Failure handling**: Agar LLM invalid JSON return kare (parsing fail ho), system 
+crash nahi karta -- ek safe fallback plan (sirf retrieval) use karta hai. Yeh 
+production-thinking dikhata hai: agent pipeline mein ek step fail hone se poora 
+system nahi girna chahiye.
+
+**Why very low temperature (0.1) for planning specifically**: Plan generation mein 
+determinism critical hai -- same query se roughly same plan aana chahiye. Creative 
+variation yahan galat hai, generation step (jahan temperature 0.15 use kiya) se bhi 
+zyada strict rakha.
+
+**Interview line**: "Maine planner ko ek constrained action-space diya, poori 
+freedom nahi -- taaki generated plans hamesha executable hon. Yeh trade-off hai 
+flexibility ke against reliability -- finance jaisa domain mein reliability zyada 
+important hai."
+
+
+## Step 8: Orchestrator (Central Coordination Pattern)
+
+**What**: Ek Orchestrator class jo Planner ke JSON plan ko actually execute 
+karta hai -- har action (retrieve_context, compute_delta, detect_anomaly) ko 
+real function call mein map karta hai, results collect karke Generation Agent 
+ko synthesis ke liye deta hai.
+
+**Why three separate agents (Planner, Orchestrator, Generator) instead of one 
+monolithic function**: Separation of concerns -- Planner sirf "kya karna hai" 
+decide karta hai, Orchestrator "actually execute" karta hai, Generator "explain" 
+karta hai. Yeh modular design debugging aasan banata hai (agar galat plan bana, 
+Planner dekho; agar execution fail hui, Orchestrator dekho; agar explanation 
+galat hai, Generator dekho) aur future mein naye actions add karna easy hai.
+
+**Failure handling at execution layer**: Agar planner ne invalid quarter-name 
+generate kar diya (hallucination), Orchestrator crash nahi karta -- structured 
+error return karta hai jo upstream logged/handled hota hai. Pipeline ka ek step 
+fail hone se poora system down nahi hota.
+
+**Interview line**: "Maine explicitly teen roles alag rakhe -- planning, execution, 
+aur explanation -- taaki agar kisi query pe result galat aaye, main pinpoint kar 
+sakoon ki teen mein se kaunsa layer fail hua. Yeh debuggability ke liye critical 
+design choice thi."
