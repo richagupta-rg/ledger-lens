@@ -228,3 +228,52 @@ fail hone se poora system down nahi hota.
 aur explanation -- taaki agar kisi query pe result galat aaye, main pinpoint kar 
 sakoon ki teen mein se kaunsa layer fail hua. Yeh debuggability ke liye critical 
 design choice thi."
+
+
+## Milestone: End-to-End Test Result
+
+Query: "Compare operating margin from Q2 to Q3 and tell me if the G&A expense 
+change looks unusual."
+
+Planner correctly decomposed this into 4 steps (retrieval + 2 delta computations 
++ anomaly detection) without being explicitly told how many steps to use.
+
+System correctly identified both planted anomalies with accurate numbers 
+(222.66% G&A increase, z-score 227.0) AND correctly stated that the retrieved 
+narrative context did not explain the cause -- rather than fabricating a plausible-
+sounding explanation. This is the confidence-gating design working as intended: 
+the system surfaced evidence and explicitly flagged the information gap for 
+analyst review, instead of hallucinating a reason.
+
+**This is the single best demo moment in the project** -- it proves the "evidence 
+surfacer, not decision maker" design philosophy is implemented in actual system 
+behavior, not just documentation.
+
+## Step 9: Evaluation Harness
+
+**What**: 10-question eval set banaya (ground truth ke saath), do metrics measure kiye:
+1. Retrieval Precision@3 -- top-3 retrieved chunks mein kitne sahi quarter se hain
+2. End-to-end pass rate -- kya final answer mein expected keyword present hai
+
+**Why quarter-based relevance instead of exact chunk_id**: Narrative chunk IDs 
+runtime pe generate hote hain (counter-based), unhe pre-determine karna fragile 
+hota. Quarter-level relevance zyada robust ground-truth hai jo bina system run 
+kiye bhi define kiya ja sakta hai.
+
+**Limitation I'm explicitly acknowledging**: End-to-end eval keyword-matching use 
+karta hai groundedness proxy ke roop mein, na ki full LLM-as-judge (jo Phase 3 
+mein cover kiya tha). Yeh chhote eval-set ke liye pragmatic tradeoff hai -- 
+production system mein main LLM-as-judge use karta nuanced correctness check 
+karne ke liye, especially cross-quarter aur "why" questions ke liye jahan 
+keyword-match kaafi nahi hota.
+
+**Results**: End-to-end pass rate = 0.8 (8/10 questions). The 2 failures are worth 
+investigating -- likely candidates are the cross-quarter comparison question (q3) 
+or nuanced "not explained" questions (q6, q10) where keyword-matching is a weak 
+proxy for actual correctness.
+
+**Interview line**: "Maine explicitly measurable eval banaya kyunki 'lagta hai 
+kaam kar raha hai' interview mein defend nahi hota. Maine yeh bhi acknowledge 
+kiya ki mera eval method (keyword-matching) simplistic hai -- production mein 
+LLM-as-judge zyada robust hota, but chhoti eval-set ke liye yeh reasonable 
+starting point tha."

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q1",
+    "query": "What was the total revenue in Q1 2024?",
+    "relevant_quarter": "Q1 2024",
+    "expected_answer_contains": "450.2"
+  },
+  {
+    "id": "q2",
+    "query": "What was the operating margin in Q3 2024?",
+    "relevant_quarter": "Q3 2024",
+    "expected_answer_contains": "9.0"
+  },
+  {
+    "id": "q3",
+    "query": "How did research and development spending change over the quarters?",
+    "relevant_quarter": null,
+    "expected_answer_contains": "consistent"
+  },
+  {
+    "id": "q4",
+    "query": "What risks does management mention in Q1 2024?",
+    "relevant_quarter": "Q1 2024",
+    "expected_answer_contains": "currency"
+  },
+  {
+    "id": "q5",
+    "query": "What was the cash position in Q2 2024?",
+    "relevant_quarter": "Q2 2024",
+    "expected_answer_contains": "340.8"
+  },
+  {
+    "id": "q6",
+    "query": "Why did operating expenses increase significantly in Q3 2024?",
+    "relevant_quarter": "Q3 2024",
+    "expected_answer_contains": "not"
+  },
+  {
+    "id": "q7",
+    "query": "What was the net income in Q1 2024?",
+    "relevant_quarter": "Q1 2024",
+    "expected_answer_contains": "62.3"
+  },
+  {
+    "id": "q8",
+    "query": "Which segment contributed the most to revenue in Q2 2024?",
+    "relevant_quarter": "Q2 2024",
+    "expected_answer_contains": "Cloud"
+  },
+  {
+    "id": "q9",
+    "query": "What was the total debt in Q3 2024?",
+    "relevant_quarter": "Q3 2024",
+    "expected_answer_contains": "110.0"
+  },
+  {
+    "id": "q10",
+    "query": "Is the G&A expense increase in Q3 2024 explained in the management discussion?",
+    "relevant_quarter": "Q3 2024",
+    "expected_answer_contains": "not"
+  }
+]

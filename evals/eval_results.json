@@ -1,0 +1,118 @@
+{
+  "retrieval_eval": {
+    "per_question": [
+      {
+        "id": "q1",
+        "query": "What was the total revenue in Q1 2024?",
+        "precision_at_k": 0.3333333333333333
+      },
+      {
+        "id": "q2",
+        "query": "What was the operating margin in Q3 2024?",
+        "precision_at_k": 0.3333333333333333
+      },
+      {
+        "id": "q4",
+        "query": "What risks does management mention in Q1 2024?",
+        "precision_at_k": 0.3333333333333333
+      },
+      {
+        "id": "q5",
+        "query": "What was the cash position in Q2 2024?",
+        "precision_at_k": 0.6666666666666666
+      },
+      {
+        "id": "q6",
+        "query": "Why did operating expenses increase significantly in Q3 2024?",
+        "precision_at_k": 0.6666666666666666
+      },
+      {
+        "id": "q7",
+        "query": "What was the net income in Q1 2024?",
+        "precision_at_k": 0.3333333333333333
+      },
+      {
+        "id": "q8",
+        "query": "Which segment contributed the most to revenue in Q2 2024?",
+        "precision_at_k": 0.6666666666666666
+      },
+      {
+        "id": "q9",
+        "query": "What was the total debt in Q3 2024?",
+        "precision_at_k": 0.6666666666666666
+      },
+      {
+        "id": "q10",
+        "query": "Is the G&A expense increase in Q3 2024 explained in the management discussion?",
+        "precision_at_k": 0.3333333333333333
+      }
+    ],
+    "average_precision_at_k": 0.481,
+    "k": 3
+  },
+  "end_to_end_eval": {
+    "per_question": [
+      {
+        "id": "q1",
+        "query": "What was the total revenue in Q1 2024?",
+        "expected_keyword": "450.2",
+        "passed": false
+      },
+      {
+        "id": "q2",
+        "query": "What was the operating margin in Q3 2024?",
+        "expected_keyword": "9.0",
+        "passed": true
+      },
+      {
+        "id": "q3",
+        "query": "How did research and development spending change over the quarters?",
+        "expected_keyword": "consistent",
+        "passed": true
+      },
+      {
+        "id": "q4",
+        "query": "What risks does management mention in Q1 2024?",
+        "expected_keyword": "currency",
+        "passed": true
+      },
+      {
+        "id": "q5",
+        "query": "What was the cash position in Q2 2024?",
+        "expected_keyword": "340.8",
+        "passed": true
+      },
+      {
+        "id": "q6",
+        "query": "Why did operating expenses increase significantly in Q3 2024?",
+        "expected_keyword": "not",
+        "passed": true
+      },
+      {
+        "id": "q7",
+        "query": "What was the net income in Q1 2024?",
+        "expected_keyword": "62.3",
+        "passed": false
+      },
+      {
+        "id": "q8",
+        "query": "Which segment contributed the most to revenue in Q2 2024?",
+        "expected_keyword": "Cloud",
+        "passed": true
+      },
+      {
+        "id": "q9",
+        "query": "What was the total debt in Q3 2024?",
+        "expected_keyword": "110.0",
+        "passed": true
+      },
+      {
+        "id": "q10",
+        "query": "Is the G&A expense increase in Q3 2024 explained in the management discussion?",
+        "expected_keyword": "not",
+        "passed": true
+      }
+    ],
+    "pass_rate": 0.8
+  }
+}
