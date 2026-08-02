@@ -4,8 +4,10 @@ An AI-powered financial document analysis system that helps analysts quickly
 surface anomalies and trends across multi-quarter financial filings — without 
 replacing analyst judgment.
 
-> **Status**: Work in progress. Core retrieval + numeric analysis pipeline is 
-> complete; LLM-based generation and agentic orchestration are in active development.
+🔗 **[Live Demo](https://ledger-lens-yjempn5yznmnpgmpjkyc33.streamlit.app/)**
+
+> **Status**: Core pipeline complete and deployed. Retrieval, agentic orchestration, 
+> numeric analysis, and evaluation are all functional end-to-end.
 
 ## Why This Project
 
@@ -105,7 +107,7 @@ and more.
 
 ## Roadmap
 
-- [ ] LLM-based generation agent (with citation-linked output)
-- [ ] Multi-agent query planner for complex comparative queries
-- [ ] Evaluation harness (precision/recall/MRR + groundedness scoring)
-- [ ] Simple UI for demo purposes
+- [✅] LLM-based generation agent (with citation-linked output)
+- [✅] Multi-agent query planner for complex comparative queries
+- [✅] Evaluation harness (precision/recall/MRR + groundedness scoring)
+- [✅] Simple UI for demo purposes
