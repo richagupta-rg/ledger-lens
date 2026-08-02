@@ -277,3 +277,46 @@ kaam kar raha hai' interview mein defend nahi hota. Maine yeh bhi acknowledge
 kiya ki mera eval method (keyword-matching) simplistic hai -- production mein 
 LLM-as-judge zyada robust hota, but chhoti eval-set ke liye yeh reasonable 
 starting point tha."
+
+## Step 10: Streamlit Demo UI
+
+**What**: Simple web interface banaya poore pipeline ko demo-able banane ke liye 
+-- text input, example query buttons, aur formatted answer output.
+
+**Why Streamlit over a full frontend framework**: Yeh ek demo/prototype hai, 
+production consumer-facing product nahi. Streamlit se Python se directly UI ban 
+jaati hai bina HTML/CSS/JS ke -- development speed priority thi yahan, na ki 
+frontend customization.
+
+**Why @st.cache_resource for the Orchestrator**: Orchestrator initialize karte 
+waqt embedding model + cross-encoder load hote hain, jo slow operation hai. Bina 
+caching ke, yeh HAR query pe dobara hota -- cache se sirf pehli baar hota hai, 
+uske baad instant.
+
+**Interview line**: "Maine Streamlit choose kiya kyunki mera focus backend 
+architecture pe tha -- retrieval, agentic orchestration, eval design. UI sirf 
+demo-ability ke liye thi, isliye maine time yahan minimize kiya aur core 
+engineering pe zyada invest kiya."
+
+## Known Limitation: Simple Factual Lookups Sometimes Retrieve Narrative Over Table
+
+**Issue**: For simple single-fact queries (e.g., "what was revenue in Q1 2024"), 
+retrieval sometimes surfaces narrative chunks (which mention growth % but not the 
+exact figure) instead of the table chunk (which has the precise number), because 
+narrative text can score higher on semantic similarity despite being less precise.
+
+**Status**: Identified via manual testing; not fully resolved due to time constraints. 
+A partial fix (explicit table-chunk guarantee when a specific quarter is mentioned 
+in the query) was attempted but needs further debugging.
+
+**Why I'm documenting instead of hiding this**: Being transparent about known 
+limitations, with a clear diagnosis of root cause, is more credible than claiming 
+a system with zero issues. This is also a good illustration of the difference 
+between "retrieval finds semantically relevant text" and "retrieval finds the 
+exact fact needed" -- they're not always the same thing.
+
+**Interview line**: "I found that hybrid retrieval doesn't guarantee exact numeric 
+precision by default -- narrative text can outrank tables on semantic similarity 
+even when the table has the answer. Given more time, I'd add a deterministic 
+routing rule: if a query names a specific quarter, always include that quarter's 
+table chunk regardless of retrieval rank."

@@ -93,7 +93,52 @@ class Orchestrator:
             # UNKNOWN ACTION -- graceful handling agar planner ne kisi wajah se
             # invalid action bhej diya (safety net, Phase 4 failure handling)
             return {"type": "error", "error": f"Unknown action: {action}"}
+    
+    def _validate_plan(self, plan: list[dict]) -> list[dict]:
+        """
+        VALIDATION LAYER -- yeh LLM ke output pe BLIND TRUST nahi karta.
 
+        WHY THIS EXISTS: Maine planner ke prompt mein instruction diya tha ki
+        sirf Q1/Q2/Q3 2024 quarters valid hain -- lekin practically dekha ki
+        chhota LLM (8B, free-tier) instructions ko HAMESHA follow nahi karta,
+        chahe explicitly bola ho. Yeh normal LLM limitation hai.
+
+        DESIGN LESSON: Prompt-level instructions ek "soft" guardrail hain --
+        reliable guarantee ke liye CODE-level validation chahiye (defense in
+        depth). Yeh function har step ko check karta hai, agar invalid quarter
+        reference kare (jo self.metrics_by_quarter mein exist nahi karta),
+        us step ko silently DROP kar deta hai -- execute hi nahi hone dete,
+        LLM ke bharose nahi rehte.
+        """
+        valid_quarters = set(self.metrics_by_quarter.keys())
+        validated_plan = []
+
+        for step in plan:
+            action = step.get("action")
+            params = step.get("params", {})
+
+            if action == "compute_delta":
+                q_a, q_b = params.get("quarter_a"), params.get("quarter_b")
+                if q_a not in valid_quarters or q_b not in valid_quarters:
+                    print(f"[VALIDATION] Dropping invalid compute_delta step: {q_a}, {q_b} (not in {valid_quarters})")
+                    continue  # yeh step plan mein include hi nahi hoga
+
+            elif action == "detect_anomaly":
+                q = params.get("quarter")
+                if q not in valid_quarters:
+                    print(f"[VALIDATION] Dropping invalid detect_anomaly step: {q} (not in {valid_quarters})")
+                    continue
+
+            validated_plan.append(step)
+
+        # SAFETY NET: agar validation ke baad plan khali reh jaaye (sab steps
+        # invalid the), ek fallback retrieval step guarantee karte hain --
+        # taaki system kam se kam kuch context to de sake, khali response na de
+        if not validated_plan:
+            validated_plan.append({"action": "retrieve_context", "params": {"query": "general query"}})
+
+        return validated_plan
+    
     def run_query(self, user_query: str) -> str:
         """
         FULL PIPELINE: query -> plan -> execute steps -> synthesize final answer
@@ -104,21 +149,35 @@ class Orchestrator:
         print(f"QUERY: {user_query}\n")
 
         # STEP 1: Plan banao
-        plan = self.planner.create_plan(user_query)
-        print(f"PLAN: {plan}\n")
+        raw_plan = self.planner.create_plan(user_query)
+        print(f"RAW PLAN: {raw_plan}\n")
+
+        # STEP 1.5: Plan ko VALIDATE karo -- LLM pe blind trust nahi karte
+        plan = self._validate_plan(raw_plan)
+        print(f"VALIDATED PLAN: {plan}\n")
 
         # STEP 2: Har step execute karo, results collect karo
         numeric_results = []
         all_chunks = []
 
+       
         for step in plan:
             result = self._execute_step(step)
             if result["type"] == "context":
                 all_chunks.extend(result["chunks"])
             elif result["type"] in ("delta", "anomaly"):
-                numeric_results.append(result)
+                # DEFENSIVE CHECK: agar is step mein "error" key hai (jaise
+                # invalid quarter reference), isse LLM ko bilkul mat bhejo --
+                # sirf log karo aur skip karo. Yeh isliye zaroori hai kyunki
+                # LLM (planner) ka instruction-following kabhi-kabhi imperfect
+                # hota hai -- humein orchestrator level pe bhi safety chahiye,
+                # sirf prompt-level instructions pe depend nahi kar sakte.
+                if "error" in result:
+                    print(f"[STEP SKIPPED] {result['error']}")
+                else:
+                    numeric_results.append(result)
             elif result["type"] == "error":
-                print(f"[STEP FAILED] {result['error']}")
+                print(f"[STEP FAILED] {result['error']}")   
 
         # STEP 3: Duplicate chunks hata do (agar multiple retrieve steps ne
         # same chunk laaya ho) -- chunk_id se dedupe
@@ -130,7 +189,7 @@ class Orchestrator:
                 seen_ids.add(c.chunk_id)
 
         # STEP 4: Generation agent ko sab kuch deke final answer banwao
-        combined_findings = numeric_results if numeric_results else "No specific numeric computation requested."
+        combined_findings = numeric_results if numeric_results else "No specific numeric computation was needed for this query -- answer directly from the retrieved context below."
 
         final_answer = self.generator.generate_anomaly_explanation(
             anomaly_data=combined_findings,

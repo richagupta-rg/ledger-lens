@@ -60,6 +60,19 @@ Break down the user's query into a sequence of steps using ONLY these available 
 
 {AVAILABLE_ACTIONS}
 
+IMPORTANT CONSTRAINTS:
+- The ONLY valid quarters in this system are: "Q1 2024", "Q2 2024", "Q3 2024". 
+  No other quarter or year exists in the data (no 2023 data, no Q4 2024). 
+  NEVER reference a quarter outside this list, even if the user's query implies 
+  a year-over-year comparison -- if the needed quarter doesn't exist, simply 
+  don't create a step for it.
+- For SIMPLE single-fact lookup queries (e.g. "what was revenue in Q1"), use 
+  ONLY a retrieve_context step. Do NOT add compute_delta or detect_anomaly 
+  unless the user explicitly asks for a comparison, change, or anomaly check.
+- Only use compute_delta when the user asks to compare TWO quarters that both 
+  exist in the valid list above.
+- Only use detect_anomaly when the user asks if something is unusual/anomalous.
+
 Rules:
 - Output ONLY valid JSON, no other text, no markdown code fences
 - Output format: a JSON list of objects, each with "action" and "params" keys
